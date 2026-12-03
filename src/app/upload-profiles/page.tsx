@@ -8,17 +8,13 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Upload, X, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useState } from 'react';
+import { readPowerProfiles, type MultipleProfilesData } from '@/lib/power-profiles';
 
 interface FileUpload {
   id: string;
   file: File;
   type: string;
   customLabel?: string;
-}
-
-interface MultipleProfilesData {
-  time: string[];
-  profiles: Record<string, number[]>;
 }
 
 const PROFILE_TYPES = [
@@ -94,41 +90,9 @@ export default function UploadProfilesPage() {
     setUploadResult(null);
 
     try {
-      const formData = new FormData();
-      files.forEach((fileUpload) => {
-        formData.append('files', fileUpload.file);
-      });
-
-      console.log('Uploading files to backend...', files.map(f => f.file.name));
-
-      const response = await fetch('http://localhost:8000/api/v1/upload-multiple', {
-        method: 'POST',
-        body: formData,
-        mode: 'cors',
-      });
-
-      console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: 'Error desconocido' }));
-        throw new Error(errorData.detail || `Error HTTP: ${response.status}`);
-      }
-
-      const data: MultipleProfilesData = await response.json();
-      setUploadResult(data);
-      console.log('Upload successful:', data);
+      setUploadResult(await readPowerProfiles(files.map(({ file }) => file)));
     } catch (err) {
-      console.error('Upload error:', err);
-      let errorMessage = 'Error al subir los archivos';
-      
-      if (err instanceof TypeError && err.message === 'Failed to fetch') {
-        errorMessage = 'No se puede conectar al servidor backend. Asegúrate de que esté corriendo en http://localhost:8000';
-      } else if (err instanceof Error) {
-        errorMessage = err.message;
-      }
-      
-      setError(errorMessage);
+      setError(err instanceof Error ? err.message : 'Error al leer los archivos');
     } finally {
       setIsUploading(false);
     }

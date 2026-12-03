@@ -13,6 +13,7 @@ import { useGridEditor } from "./hooks/useGridEditor";
 import AddCsvModal from "./components/AddCsvModal";
 import BusConfigModal from "./components/BusConfigModal";
 import BottomBar from "./components/BottomBar";
+import SimulationDialog from "./components/SimulationDialog";
 
 const nodeTypes = {
   generator: GeneratorNode,
@@ -25,9 +26,18 @@ const nodeTypes = {
 /** Simulador Junior - Editor de red basado en ReactFlow. */
 export default function GridEditor() {
   const grid = useGridEditor();
+  const hasBattery = grid.nodes.some((node) => node.type === "battery");
+  const objectsById = new Map(grid.menuItems.map((object) => [object.id, object]));
+  const profiles = grid.nodes.flatMap(({ data }) => {
+    const object = data.sourceCsvId ? objectsById.get(data.sourceCsvId) : undefined;
+    return object ? [object] : [];
+  });
 
   return (
-    <div style={{ position: "fixed", inset: 0 }} onClick={grid.closeAllMenus}>
+    <div
+      className="fixed inset-x-0 bottom-0 top-[calc(4rem+1px)]"
+      onClick={grid.closeAllMenus}
+    >
       <ReactFlow
         nodes={grid.nodes}
         edges={grid.edges}
@@ -43,10 +53,13 @@ export default function GridEditor() {
         <Controls />
       </ReactFlow>
 
+      <SimulationDialog profiles={profiles} hasBattery={hasBattery} />
+
       <AddCsvModal
         isOpen={grid.isAddMenuOpen}
         onClose={() => grid.setIsAddMenuOpen(false)}
-        onPickType={grid.chooseTypeAndPickFile}
+        onPickType={grid.chooseNodeType}
+        hasBattery={hasBattery}
       />
 
       <BusConfigModal
