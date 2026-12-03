@@ -12,6 +12,8 @@ export function useGridEditor() {
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [objects, setObjects] = useState<CsvObject[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const nextId = useRef(0);
+  const createId = () => `junior-${nextId.current++}`;
 
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [pendingNodeType, setPendingNodeType] = useState<PowerNodeType>("charge");
@@ -40,7 +42,7 @@ export function useGridEditor() {
     const { rows, cols } = quickCsvStats(raw);
 
     const newObj: CsvObject = {
-      id: crypto.randomUUID(),
+      id: createId(),
       filename: file.name.replace(/\.csv$/i, ""),
       size: file.size,
       rows,
@@ -55,7 +57,7 @@ export function useGridEditor() {
 
   /** Adds a node to the canvas based on a previously imported CSV object. */
   const addNodeFromObject = (obj: CsvObject) => {
-    const id = crypto.randomUUID();
+    const id = createId();
 
     setNodes((prev) => [
       ...prev,
@@ -114,19 +116,28 @@ export function useGridEditor() {
     setEdges((eds) => addEdge(params, eds));
   };
 
-  /**
-   * Sets the node type for an incoming CSV and triggers file selection.
-   * The file will be imported as that node type.
-   */
-  const chooseTypeAndPickFile = (t: PowerNodeType) => {
-    setPendingNodeType(t);
+  const chooseNodeType = (type: PowerNodeType) => {
     setIsAddMenuOpen(false);
+    if (type === "battery") {
+      const id = createId();
+      setNodes((prev) => {
+        if (prev.some((node) => node.type === "battery")) return prev;
+        return [...prev, {
+          id,
+          type: "battery",
+          position: { x: 220 + prev.length * 30, y: 160 + prev.length * 20 },
+          data: { label: "Batería" },
+        }];
+      });
+      return;
+    }
+    setPendingNodeType(type);
     openFilePicker();
   };
 
   /** Adds a switch node with default "closed" state. */
   const addSwitchNode = () => {
-    const id = crypto.randomUUID();
+    const id = createId();
     setNodes((prev) => [
       ...prev,
       {
@@ -146,7 +157,7 @@ export function useGridEditor() {
    * Values are stored in node data.
    */
   const createBusWithConfig = () => {
-    const id = crypto.randomUUID();
+    const id = createId();
     setNodes((prev) => [
       ...prev,
       {
@@ -195,7 +206,7 @@ export function useGridEditor() {
     onNodesDelete,
 
     handleCsvUpload,
-    chooseTypeAndPickFile,
+    chooseNodeType,
     addNodeFromObject,
     removeObject,
     deleteSelected,

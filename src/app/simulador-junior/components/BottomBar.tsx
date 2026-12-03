@@ -162,8 +162,8 @@ export default function BottomBar({
               boxShadow: "0 6px 16px rgba(0,0,0,0.12)",
               cursor: "pointer",
             }}
-            title="Agregar CSV"
-            aria-label="Agregar CSV"
+            title="Agregar carga, generador o batería"
+            aria-label="Agregar carga, generador o batería"
           >
             +
           </button>

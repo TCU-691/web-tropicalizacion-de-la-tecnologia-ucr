@@ -5,10 +5,10 @@ type Props = {
   isOpen: boolean;
   onClose: () => void;
   onPickType: (t: PowerNodeType) => void;
+  hasBattery: boolean;
 };
 
-/** Modal to choose the node type for an incoming CSV before importing it. */
-export default function AddCsvModal({ isOpen, onClose, onPickType }: Props) {
+export default function AddCsvModal({ isOpen, onClose, onPickType, hasBattery }: Props) {
   if (!isOpen) return null;
 
   return (
@@ -30,16 +30,17 @@ export default function AddCsvModal({ isOpen, onClose, onPickType }: Props) {
       }}
     >
       <h4 style={{ marginBottom: 14, fontWeight: 800, fontSize: 15 }}>
-        Agregar CSV como:
+        Agregar al lienzo
       </h4>
 
       {[
-        { t: "generator", label: "Generador" },
-        { t: "battery", label: "Batería" },
-        { t: "charge", label: "Carga" },
+        { t: "generator", label: "Generador (CSV)" },
+        { t: "battery", label: hasBattery ? "Batería agregada" : "Batería" },
+        { t: "charge", label: "Carga (CSV)" },
       ].map((item) => (
         <button
           key={item.t}
+          disabled={item.t === "battery" && hasBattery}
           onClick={() => onPickType(item.t as PowerNodeType)}
           style={{
             width: "100%",

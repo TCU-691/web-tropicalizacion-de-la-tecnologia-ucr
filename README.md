@@ -3,7 +3,7 @@
 Este repositorio contiene una aplicación hecha con Firebase para el frontend y Python para el backend del simulador.
 
 > [!NOTE]
-> El simulador está en desarrollo. Cuando esté listo, backend y frontend se integrarán en un único servidor.
+> El simulador está en desarrollo. Por ahora, una versión rudimentaria funciona desde el frontend. Hace falta un servidor para hostear el backend y el frontend por separado y tener un simulador completo.
 
 ## Índice
 
